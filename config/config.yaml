@@ -1,0 +1,84 @@
+server:
+  host: 0.0.0.0
+  port: 8000
+  debug: false
+
+mqtt:
+  broker:
+    host: localhost
+    port: 1883
+    keepalive: 60
+  topics:
+    device_state: "home/devices/+/state"
+    device_command: "home/devices/+/command"
+    automation: "home/automation/#"
+    system: "home/system/#"
+
+matter:
+  enabled: true
+  storage_path: "./matter-data"
+  vendor_id: 0xFFF1
+  product_id: 0x8000
+  # Matter commissioning settings
+  discriminator: 3840
+  passcode: 20202021
+
+database:
+  url: "sqlite+aiosqlite:///./database/home_automation.db"
+  echo: false
+  pool_size: 5
+  max_overflow: 10
+
+automation:
+  enabled: true
+  max_concurrent: 10
+  execution_timeout: 300
+  retry_attempts: 3
+
+devices:
+  discovery:
+    enabled: true
+    interval: 300  # 5 minutes
+    protocols:
+      - mqtt
+      - matter
+      - upnp
+      - mdns
+  timeout: 30
+  max_retries: 3
+
+logging:
+  level: INFO
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  file: "./logs/home-automation.log"
+  max_bytes: 10485760  # 10MB
+  backup_count: 5
+
+websocket:
+  heartbeat_interval: 30
+  max_connections: 100
+
+integrations:
+  ifttt:
+    enabled: false
+    webhook_key: ""
+  weather:
+    enabled: false
+    api_key: ""
+    provider: "openweathermap"
+    update_interval: 1800  # 30 minutes
+  calendar:
+    enabled: false
+
+security:
+  cors_origins:
+    - "http://localhost:3000"
+    - "http://localhost:8000"
+  api_key_enabled: false
+  require_authentication: false
+
+backup:
+  enabled: true
+  interval: 86400  # 24 hours
+  retention_days: 30
+  path: "./backup"
